@@ -537,7 +537,7 @@ function hostProcess(){
     for(const p of gp){const P=g.pl[p.peer];if(!P||!P[2]||P[5])continue;const o=prOf(p).o;const cc=COOL.find(q=>q.id===o);const q=hp(p.peer);if(cc&&q&&dist(q,cc)<130)h.add(o)}
     const arr=[...h].sort();if(arr.length===2){g.sab=null;g.sc=30;ch=true}else if(arr.join()!==g.sab.h.join()){g.sab.h=arr;ch=true}}
   if(g.ph==='meet'&&g.mt&&g.mt.ph==='vote'){let all=true;
-    for(const id in g.pl){const P=g.pl[id];if(!P[2]||P[5])continue;const p=gp.find(q=>q.peer===id);if(!p)continue;
+    for(const id in g.pl){const P=g.pl[id];if(!P[2]||P[5])continue;const p=gp.find(q=>q.peer===id);if(!p){all=false;continue}
       if(!(id in g.mt.v)){const v=prOf(p).v;if(Array.isArray(v)&&v[0]===g.mt.id&&(v[1]==='s'||(g.pl[v[1]]&&g.pl[v[1]][2]&&!g.pl[v[1]][5]))){g.mt.v[id]=v[1];ch=true}else all=false}}
     if(all){advMeet();ch=true}}
   if(ch)commit();
@@ -552,7 +552,7 @@ function handleAct(peer,a){
   else if(t==='sab'){if(glitch&&!g.sab&&g.sc<=0&&(a[2]==='pow'||a[2]==='melt'))g.sab={k:a[2],r:a[2]==='melt'?45:0,h:[]}}
   else if(t==='fix'){if(alive&&g.sab&&g.sab.k==='pow'&&a[2]==='pow'){g.sab=null;g.sc=30}}
 }
-function meet(by,body){const g=hostG;g.ph='meet';g.mc=(g.mc||0)+1;g.mt={id:g.mc,by,b:body,ph:'call',r:3,v:{}};g.bd=[];g.sab=null}
+function meet(by,body){const g=hostG;g.ph='meet';g.mc=(g.mc||0)+1;g.mt={id:(g.id||0)*100+g.mc,by,b:body,ph:'call',r:3,v:{}};g.bd=[];g.sab=null}
 function advMeet(){const g=hostG,m=g.mt;if(!m)return;
   if(m.ph==='call'){m.ph='disc';m.r=g.st.dt;if(m.r<=0){m.ph='vote';m.r=g.st.vt}return}
   if(m.ph==='disc'){m.ph='vote';m.r=g.st.vt;return}
@@ -1040,7 +1040,7 @@ function pump(t){
   if(R&&me.k&&pdirty&&t-plast>66){pdirty=false;plast=t;R.presence(myPres()).catch(e=>console.warn('presence',e));if(amHost){refreshPeers();hostProcess()}}
   if(amHost&&gDirty&&S&&t-gLast>120){gDirty=false;gLast=t;const s=JSON.stringify(hostG);if(s.length>3900)console.warn('state is large',s.length);S.presence({g:JSON.parse(s)}).catch(e=>console.warn('state',e))}}
 let lastHT=0;
-function bg(){try{if(amHost){let n=0;if(!lastHT)lastHT=Date.now();while(Date.now()-lastHT>=1000&&n<5){lastHT+=1000;n++;hostTick()}if(Date.now()-lastHT>=1000)lastHT=Date.now()}pump(performance.now())}catch(e){console.error(e)}}
+function bg(){try{if(R&&me.k){refreshPeers();elect();if(amHost)hostProcess();else readG();if(G&&G.ph==='meet')pullChat()}if(amHost){let n=0;if(!lastHT)lastHT=Date.now();while(Date.now()-lastHT>=1000&&n<5){lastHT+=1000;n++;hostTick()}if(Date.now()-lastHT>=1000)lastHT=Date.now()}pump(performance.now())}catch(e){console.error(e)}}
 try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},250)'],{type:'text/javascript'})));w.onmessage=bg;w.onerror=()=>setInterval(bg,250)}catch(e){setInterval(bg,250)}
 requestAnimationFrame(loop);
 updateScreens();
